@@ -1,4 +1,4 @@
-import { Box, Typography, Paper, Stack, TextField, ToggleButtonGroup, ToggleButton, Slider, alpha, Switch, FormControlLabel } from '@mui/material';
+import { Box, Typography, Paper, Stack, TextField, ToggleButtonGroup, ToggleButton, Slider, alpha, Switch, FormControlLabel, Collapse } from '@mui/material';
 import type { PaginationMode } from '@/types';
 import { ImageField } from '../ImageField';
 import { ColorPicker } from '@/components/Common/ColorPicker';
@@ -219,7 +219,7 @@ export function BasicPanel({ editor }: { editor: AppearanceEditor }) {
           />
         </Box>
 
-        {/* ===== 新增：文章打赏（赞赏）配置 ===== */}
+        {/* 文章打赏（赞赏）配置 */}
         <Box sx={{ pt: 2, borderTop: (t) => `1px solid ${alpha(t.palette.divider, 0.6)}` }}>
           <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>
             文章打赏（赞赏）
@@ -235,7 +235,7 @@ export function BasicPanel({ editor }: { editor: AppearanceEditor }) {
             label="在文章页显示打赏按钮"
           />
 
-          {reward?.enabled && (
+          <Collapse in={!!reward?.enabled} timeout={300} unmountOnExit>
             <Stack spacing={3} sx={{ mt: 2 }}>
               <TextField
                 label="弹窗标题"
@@ -274,7 +274,7 @@ export function BasicPanel({ editor }: { editor: AppearanceEditor }) {
                 showSizeSelect={false}
               />
             </Stack>
-          )}
+          </Collapse>
         </Box>
       </Stack>
     </Paper>
