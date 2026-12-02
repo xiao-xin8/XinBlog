@@ -2,13 +2,20 @@ import { Box, Typography, Container, alpha, Fade, Divider } from '@mui/material'
 import { Link } from 'react-router-dom';
 import { useSiteStore } from '@/stores/siteStore';
 import { resolveSpacingConfig } from '@/utils/spacingConfig';
+import { APP_VERSION, SITE_NAME, SITE_HOMEPAGE_URL } from '@/config';
+
+/** 公安备案图标（已自托管于 public/，避免热链政府站点失效） */
+const POLICE_BEIAN_ICON = '/gongan.png';
 
 export function Footer() {
   const { config } = useSiteStore();
   const spacing = resolveSpacingConfig(config.spacing);
 
-  // 从公安备案号里抽纯数字，拼官方跳转链接
+  // 从公安备案号里抽纯数字，拼官方跳转链接；编号不完整时不渲染成链接，避免跳到空查询页
   const policeCode = (config.policeBeian || '').replace(/\D/g, '');
+  const policeHref = policeCode.length >= 10
+    ? `https://beian.mps.gov.cn/#/query/webSearch?code=${policeCode}`
+    : undefined;
 
   return (
     <Fade in timeout={400}>
@@ -41,6 +48,25 @@ export function Footer() {
                 {config.footerText}
               </Typography>
             ) : null}
+            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'break-word', maxWidth: '100%' }}>
+              © {new Date().getFullYear()} {APP_VERSION} Powered by{' '}
+              <Box
+                component="a"
+                href={SITE_HOMEPAGE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  color: (theme) => alpha(theme.palette.primary.main, 0.8),
+                  textDecoration: 'none',
+                  fontStyle: 'italic',
+                  '&:hover': {
+                    color: (theme) => theme.palette.primary.main,
+                  },
+                }}
+              >
+                {SITE_NAME}
+              </Box>
+            </Typography>
 
             {(config.icpBeian || config.policeBeian) ? (
               <Typography
@@ -58,7 +84,7 @@ export function Footer() {
                   <a
                     href="https://beian.miit.gov.cn/"
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="nofollow noopener noreferrer"
                     style={{ color: 'inherit', textDecoration: 'none' }}
                   >
                     {config.icpBeian}
@@ -66,9 +92,9 @@ export function Footer() {
                 )}
                 {config.policeBeian && (
                   <a
-                    href={`https://beian.mps.gov.cn/portal/registerSystemInfo?recordcode=${policeCode}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={policeHref}
+                    target={policeHref ? '_blank' : undefined}
+                    rel={policeHref ? 'nofollow noopener noreferrer' : undefined}
                     style={{
                       color: 'inherit',
                       textDecoration: 'none',
@@ -77,8 +103,8 @@ export function Footer() {
                     }}
                   >
                     <img
-                      src="https:gongan.png"
-                      alt=""
+                      src={POLICE_BEIAN_ICON}
+                      alt="公安备案"
                       style={{ width: 14, height: 14, verticalAlign: 'middle', marginRight: 4 }}
                     />
                     {config.policeBeian}

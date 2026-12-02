@@ -873,7 +873,7 @@ export function useAppearanceEditor() {
       const nextActiveFontId = activeFontId || font.id;
       setUserFonts(nextFonts);
       setActiveFontId(nextActiveFontId);
-      await saveFontConfig(nextFonts, nextActiveFontId, `已添加字体"${font.name}"`);
+      await saveFontConfig(nextFonts, nextActiveFontId, `已添加字体“${font.name}”`);
     } else {
       const nextFonts = userFonts.filter((f) => f.id !== font.id);
       const nextActiveFontId = activeFontId === font.id ? nextFonts[0]?.id || '' : activeFontId;
@@ -991,7 +991,7 @@ export function useAppearanceEditor() {
       const nextActiveCursorId = activeCursorId || cursor.id;
       setUserCursors(nextCursors);
       setActiveCursorId(nextActiveCursorId);
-      await saveCursorConfig(nextCursors, nextActiveCursorId, `已添加鼠标"${cursor.name}"`);
+      await saveCursorConfig(nextCursors, nextActiveCursorId, `已添加鼠标“${cursor.name}”`);
     } else {
       const nextCursors = userCursors.filter((c) => c.id !== cursor.id);
       const nextActiveCursorId = activeCursorId === cursor.id ? nextCursors[0]?.id || '' : activeCursorId;

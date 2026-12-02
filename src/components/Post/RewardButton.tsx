@@ -2,14 +2,14 @@ import { useState } from 'react';
 import {
   Button, Dialog, DialogContent, Tabs, Tab, Box, Typography, IconButton,
 } from '@mui/material';
-// ✅ Gift 不存在于 @mui/icons-material，用 VolunteerActivism 别名代替，JSX 无需改动
+// @mui/icons-material 没有 Gift 图标，用 VolunteerActivism 替代
 import { VolunteerActivism as GiftIcon, Close as CloseIcon } from '@mui/icons-material';
-import { useSiteStore } from '../../stores/siteStore';
+import { useSiteStore } from '@/stores/siteStore';
 
 export default function RewardButton() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState(0);
-  const reward = useSiteStore((s) => s.config?.reward);
+  const reward = useSiteStore((s) => s.config.reward);
 
   if (!reward?.enabled || (!reward.alipayQr && !reward.wechatQr)) return null;
 
@@ -17,21 +17,24 @@ export default function RewardButton() {
   const hasWechat = !!reward.wechatQr;
   const singleMode = (hasAlipay && !hasWechat) || (!hasAlipay && hasWechat);
 
-  // ✅ 删除了原 activeTab / activeQr / activeColor 三个中间变量
-  //    它们只在下面 JSX 里被读取一次，tsc noUnusedLocals 不会报错；
-  //    但为彻底规避"declared but never read"，这里直接内联计算，零冗余
   const currentTab = singleMode ? (hasAlipay ? 0 : 1) : tab;
   const currentQr = singleMode
     ? (hasAlipay ? reward.alipayQr : reward.wechatQr)
     : (tab === 0 ? reward.alipayQr : reward.wechatQr);
   const brandColor = currentTab === 0 ? '#1677FF' : '#07C160';
 
+  // 每次打开都回到第一个可用的收款码，避免上次停留在微信页
+  const handleOpen = () => {
+    setTab(hasAlipay ? 0 : 1);
+    setOpen(true);
+  };
+
   return (
     <>
       <Button
         variant="contained"
         startIcon={<GiftIcon />}
-        onClick={() => setOpen(true)}
+        onClick={handleOpen}
         sx={{
           borderRadius: '20px',
           background: 'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)',
@@ -44,7 +47,13 @@ export default function RewardButton() {
         打赏
       </Button>
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        aria-labelledby="reward-dialog-title"
+      >
         <DialogContent sx={{ p: 0, position: 'relative' }}>
           {/* 顶部渐变条 */}
           <Box sx={{
@@ -53,13 +62,17 @@ export default function RewardButton() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1,
           }}>
             <GiftIcon sx={{ fontSize: 32, color: brandColor }} />
-            <Typography variant="h6" fontWeight={700} color={brandColor}>
+            <Typography id="reward-dialog-title" variant="h6" fontWeight={700} color={brandColor}>
               {reward.title || '感谢支持'}
             </Typography>
           </Box>
 
-          <IconButton size="small" onClick={() => setOpen(false)}
-            sx={{ position: 'absolute', top: 8, right: 8 }}>
+          <IconButton
+            size="small"
+            aria-label="关闭"
+            onClick={() => setOpen(false)}
+            sx={{ position: 'absolute', top: 8, right: 8 }}
+          >
             <CloseIcon fontSize="small" />
           </IconButton>
 
